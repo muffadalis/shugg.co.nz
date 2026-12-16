@@ -1,0 +1,72 @@
+{{ define "main" }}
+{{/* Lists every Revit file placed in static/assets/revit/ — just drop files in that folder. */}}
+{{ $dir := "static/assets/revit" }}
+{{ $types := dict
+  "rfa" "Revit Family"
+  "rvt" "Revit Project"
+  "rte" "Revit Template"
+  "rft" "Family Template"
+  "zip" "Zip archive"
+}}
+{{ $files := slice }}
+{{ if fileExists $dir }}
+  {{ range os.ReadDir $dir }}
+    {{ $ext := lower (strings.TrimPrefix "." (path.Ext .Name)) }}
+    {{ if and (not .IsDir) (isset $types $ext) }}
+      {{ $files = $files | append . }}
+    {{ end }}
+  {{ end }}
+{{ end }}
+
+<section class="architects py-5">
+  <div class="container">
+    <div class="mb-4">{{ .Content }}</div>
+
+    <h3 class="mb-3"><i class="bi bi-box"></i> Revit (BIM) files</h3>
+    {{ if $files }}
+    <div class="table-responsive">
+      <table class="table table-striped align-middle">
+        <thead>
+          <tr><th>File</th><th>Type</th><th>Size</th><th></th></tr>
+        </thead>
+        <tbody>
+          {{ range $files }}
+          {{ $ext := lower (strings.TrimPrefix "." (path.Ext .Name)) }}
+          {{ $label := replace (strings.TrimSuffix (path.Ext .Name) .Name) "_" " " }}
+          {{ $kb := div .Size 1024 }}
+          <tr>
+            <td>{{ $label }}</td>
+            <td>{{ index $types $ext }} (.{{ $ext }})</td>
+            <td>{{ if ge $kb 1024 }}{{ lang.FormatNumber 1 (div (float $kb) 1024) }} MB{{ else }}{{ $kb }} KB{{ end }}</td>
+            <td class="text-end">
+              <a class="btn btn-sm btn-primary" href="{{ printf "assets/revit/%s" .Name | relURL }}" download>
+                <i class="bi bi-download"></i> Download
+              </a>
+            </td>
+          </tr>
+          {{ end }}
+        </tbody>
+      </table>
+    </div>
+    <p class="small text-muted">Files open in Autodesk Revit. Check the Revit version noted in the file name before downloading.</p>
+    {{ else }}
+    <div class="alert alert-info">Revit files are coming soon. Contact us if you need one now.</div>
+    {{ end }}
+
+    <h3 class="mt-5 mb-3"><i class="bi bi-file-earmark-pdf"></i> Drawings &amp; documents</h3>
+    <ul class="list-unstyled">
+      <li class="mb-2"><i class="bi bi-arrow-right-short"></i>
+        CAD (DWG) and PDF section drawings are on each window page, under <strong>Drawings</strong>:
+        <ul>
+          {{ range where site.RegularPages "Section" "products" }}
+          <li><a href="{{ .RelPermalink }}">{{ .Title }}</a></li>
+          {{ end }}
+        </ul>
+      </li>
+      <li class="mb-2"><i class="bi bi-arrow-right-short"></i>
+        <a href="{{ "assets/docs/Brochure.pdf" | relURL }}" target="_blank" rel="noopener">Product brochure (PDF)</a>
+      </li>
+    </ul>
+  </div>
+</section>
+{{ end }}

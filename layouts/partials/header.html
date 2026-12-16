@@ -32,10 +32,18 @@
           </ul>
         </li>
 
-        <li><a href="{{ "/about/" | relURL }}">About Us</a></li>
-        <li><a href="{{ "/services/" | relURL }}">Services</a></li>
+        <li><a href="{{ "/architects/" | relURL }}">For Architects</a></li>
         <li><a href="{{ "/components/" | relURL }}">Components</a></li>
-        <li><a href="{{ "/distributors/" | relURL }}">Distributors </a></li>
+        <li class="dropdown">
+          <a href="{{ "/about/" | relURL }}">
+            <span>About Us</span> <i class="bi bi-chevron-down toggle-dropdown"></i>
+          </a>
+          <ul>
+            <li><a href="{{ "/about/" | relURL }}">About Shugg</a></li>
+            <li><a href="{{ "/services/" | relURL }}">Services</a></li>
+            <li><a href="{{ "/distributors/" | relURL }}">Distributors</a></li>
+          </ul>
+        </li>
 
         <!-- <li><a href="portfolio.html">Portfolio</a></li> -->
         <!-- <li><a href="pricing.html">Pricing</a></li> -->
